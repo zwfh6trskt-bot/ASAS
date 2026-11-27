@@ -4,12 +4,27 @@ Plateforme algérienne de la construction, de la rénovation, de la décoration 
 Direction artistique : YEEZY minimalism × Apple iOS 26 Liquid Glass. Mobile-first, FR / AR (RTL réel) / EN.
 
 ## Lancer en local
-Aucune dépendance, aucune étape de build :
+Avec la base de données (mode complet) :
 ```
-cd asas && python3 -m http.server 8080   # puis http://localhost:8080
+npm install
+DATABASE_URL="postgresql://…neon.tech/asas?sslmode=require" npm start     # http://localhost:8080
 ```
+Sans serveur (prototype, données dans le navigateur) : `python3 -m http.server 8080`. Le site détecte seul l'absence d'API.
 Comptes de démonstration (mot de passe `demo1234`) : `client@demo.asas`, `pro@demo.asas` (Business approuvé),
-`attente@demo.asas` (Business en attente), `admin@demo.asas` (administrateur).
+`attente@demo.asas` (Business en attente). En production, le compte `admin@demo.asas` est verrouillé :
+créez votre compte sur le site puis promouvez-le avec `DATABASE_URL=… node server/tools/make-admin.mjs votre@email`.
+
+## Mise en ligne (Render, gratuit, Francfort)
+1. render.com → New + → **Blueprint** → choisir ce dépôt (le fichier `render.yaml` configure tout).
+2. Coller `DATABASE_URL` (console Neon → projet « asas » → Connect → chaîne de connexion).
+3. Le site et l'API sont servis à la même adresse (ex. https://asas.onrender.com). Domaine `asas.dz` : Settings → Custom Domains.
+Note : l'offre gratuite de Render met le service en veille après 15 min d'inactivité (premier chargement ≈ 30 s).
+
+## Supprimer le contenu de démonstration
+```sql
+delete from businesses where is_demo; delete from profiles where is_demo;  -- cascade sur produits, promotions, publications, projets
+delete from auth.users u where not exists (select 1 from profiles p where p.id = u.id);
+```
 
 ## Architecture
 ```
@@ -29,9 +44,11 @@ assets/js/
     search.js              recherche universelle par besoin (plombier, applique murale, F3 Kouba…)
   ui/                      icônes, illustrations SVG originales (façades, produits, plans), composants, coque
   pages/                   une page par domaine fonctionnel
+server/                       API Node (index.mjs : HTTP + site statique, routes.mjs, auth.mjs : scrypt + sessions, db.mjs : RLS par requête)
+  tools/seed-demo.mjs         génère 005_demo_seed.sql depuis assets/js/data/seed.js · tools/make-admin.mjs
 backend/db/                   ← base de production actuelle : Neon (PostgreSQL 17, Francfort), projet « asas »
   000_platform.sql            schéma auth portable (auth.users, auth.uid()) + rôle applicatif asas_app
-  001_schema.sql · 002_security.sql · 003_reference.sql   (déjà appliqués sur Neon)
+  001_schema.sql · 002_security.sql · 003_reference.sql · 004_api.sql · 005_demo_seed.sql   (tous appliqués sur Neon)
 backend/supabase/             ← variante Supabase, conservée pour mémoire
   migrations/001_schema.sql   tables, contraintes (prix NULL = « sur demande », inventaire cohérent…)
   migrations/002_security.sql RLS complètes, RPC décision admin / confirmation collaboration, notifications
@@ -46,10 +63,17 @@ La chaîne de connexion est un secret : elle se récupère dans la console Neon 
 Sécurité : l'API se connecte, puis pour chaque requête `SET LOCAL ROLE asas_app` et `set_config('app.user_id', <id>, true)` ;
 les règles RLS appliquent alors les permissions par rôle et par projet.
 
-## Mise en production (étapes restantes)
-1. Écrire l'API serveur (Node/Hono ou équivalent, hébergée en UE) : authentification (argon2id + sessions), appels aux tables et RPC.
-2. Stockage des fichiers (documents de candidature privés, portfolio, plans) : S3 compatible (ex. Cloudflare R2) avec URLs signées.
-3. Écrire l'adaptateur `adapters/http.js` qui parle à cette API, avec les mêmes signatures que `store.js`.
+## Fonctionnement client ↔ serveur
+Au chargement, le site appelle `/api/snapshot` : la base renvoie, sous RLS, tout ce que l'utilisateur a le droit de voir.
+Les pages lisent ce cache ; chaque action est appliquée immédiatement à l'écran puis envoyée à l'API dans une file ordonnée
+(en cas de refus, le cache est rechargé). Un rafraîchissement toutes les 25 s fait apparaître messages et notifications.
+Sécurité : cookie de session HttpOnly/SameSite, en-tête anti-CSRF `X-ASAS`, limitation de débit, CSP stricte, mots de passe scrypt,
+RLS PostgreSQL sur chaque requête (rôle `asas_app` + `app.user_id`).
+
+## Étapes restantes
+1. Déployer sur Render (ci-dessus) et créer le compte administrateur réel.
+2. Stockage des fichiers : en V1 ils sont en base (8 Mo max) ; passer à un stockage objet (Cloudflare R2) quand le volume augmente.
+3. Envoi réel des e-mails : brancher un fournisseur (Resend, Brevo…) sur la file `email_outbox` (statut `queued`).
 4. Edge Function `send-email` + secrets `RESEND_API_KEY`, `MAIL_FROM` ; vérifier le domaine `asas.dz` (SPF/DKIM).
    Tant que les adresses asas.dz ne sont pas actives, l'admin peut pointer les trois rôles vers une boîte temporaire.
 5. Remplacer le contenu de démonstration par des données vérifiées (`config.demo = false`, vider `seed.js`).

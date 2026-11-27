@@ -55,7 +55,7 @@ function profile(view) {
       ${li('parametres', 'gear', L('Paramètres', 'Settings', 'الإعدادات'), `${L('Langue', 'Language', 'اللغة')} · ${langLabel}`)}
       ${li('aide', 'help', L('Aide & assistance', 'Help & support', 'المساعدة والدعم'))}
       ${li(null, 'logout', L('Se déconnecter', 'Sign out', 'تسجيل الخروج'), '', 'data-logout')}</div></section>
-    ${CONFIG.demo ? `<p class="center mt24"><button class="btn btn-ghost btn-sm" data-reset>${L('Réinitialiser les données de démonstration', 'Reset demo data', 'إعادة تعيين البيانات التجريبية')}</button></p>` : ''}</div>`;
+    ${CONFIG.demo && !api.isRemote() ? `<p class="center mt24"><button class="btn btn-ghost btn-sm" data-reset>${L('Réinitialiser les données de démonstration', 'Reset demo data', 'إعادة تعيين البيانات التجريبية')}</button></p>` : ''}</div>`;
   $('[data-edit]', view).onclick = () => editProfile(view);
   view.querySelectorAll('[data-new]').forEach((b) => (b.onclick = newProject));
   $('[data-logout]', view).onclick = async () => { if (await confirmBox({ title: L('Se déconnecter ?', 'Sign out?', 'تسجيل الخروج؟'), text: L('Vous pourrez continuer à explorer en invité.', 'You can keep exploring as a guest.', 'يمكنك مواصلة الاستكشاف كزائر.'), ok: L('Se déconnecter', 'Sign out', 'تسجيل الخروج') })) { api.logout(); go('accueil'); } };

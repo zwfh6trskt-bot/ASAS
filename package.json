@@ -1,0 +1,15 @@
+{
+  "name": "asas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ASAS — plateforme algérienne construction, rénovation, décoration, promotion immobilière",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "seed:demo": "node server/tools/seed-demo.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

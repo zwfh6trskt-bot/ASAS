@@ -1,0 +1,18 @@
+# Déploiement Render (Blueprint) : New + → Blueprint → choisir ce dépôt. Renseigner DATABASE_URL (console Neon → Connect).
+services:
+  - type: web
+    name: asas
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false

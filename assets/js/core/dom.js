@@ -17,7 +17,8 @@ export function on(root, type, sel, fn, opts) {
   return () => root.removeEventListener(type, h, opts);
 }
 
-export const uid = (p = '') => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+// Identifiants UUID v4 : compatibles avec la base PostgreSQL (le préfixe n'est utilisé qu'en secours).
+export const uid = (p = '') => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : p + Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function debounce(fn, ms = 180) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }

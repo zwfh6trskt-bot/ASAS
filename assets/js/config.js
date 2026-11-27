@@ -1,8 +1,8 @@
 // Configuration — aucun secret ici. Les clés serveur (e-mail, service role) vivent uniquement côté backend.
 export const CONFIG = {
-  // 'local' : données dans le navigateur (prototype de démonstration).
-  // 'supabase' : base PostgreSQL + Auth + Edge Functions (voir /backend). Basculer sans toucher aux pages.
-  backend: 'local',
+  // 'auto'  : utilise l'API du serveur ASAS si elle répond sur /api/health (production), sinon le mode local.
+  // 'local' : données dans le navigateur uniquement (prototype de démonstration hors serveur).
+  backend: 'auto',
   supabase: { url: '', anonKey: '' }, // la clé « anon » est publique par conception ; la sécurité repose sur les règles RLS.
   demo: true,          // affiche les comptes de démonstration et l'étiquette « Démo »
   splashMs: 1900,      // durée du splash (≤ 10 s exigé)

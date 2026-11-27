@@ -84,6 +84,8 @@ function wireGlobal() {
   bus.on('notifs', () => { renderTopbar(lastMeta.topbar, lastMeta.tab); renderTabbar(lastMeta.tab); });
   bus.on('auth', () => { const r = parse(); if (r.raw !== 'connexion' && r.raw !== 'inscription') render(); });
   bus.on('lang', () => render());
+  bus.on('remote:error', (e) => toast(e.message || L("L'action n'a pas pu être enregistrée.", 'The action could not be saved.', 'تعذر حفظ الإجراء.')));
+  bus.on('remote:sync', () => { renderTopbar(lastMeta.topbar, lastMeta.tab); renderTabbar(lastMeta.tab); });
   window.matchMedia('(min-width:1024px)').addEventListener('change', () => render());
   const tb = $('#topbar');
   let ticking = false;
