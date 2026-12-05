@@ -1,5 +1,7 @@
 // Jeu d'icônes linéaires ASAS (24×24, trait 1.6) — dessinées pour rester discrètes.
 const P = {
+  menu: '<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/>',
+  handshake: '<path d="m3 8 3.5-2 4 1.500 3-1.500 4 1 3.500 2v6l-3 1-5 4.500-7-5.500-3-1z"/><path d="m10.500 7.500-3 3.500c.8 1.400 2.600 1.400 4 0l1-1 5.500 5"/>',
   home: '<path d="M3.5 10.6 12 3.8l8.5 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-6h-5.6v6H5A1.5 1.5 0 0 1 3.5 19z"/>',
   homeFill: '<path fill="currentColor" stroke="none" d="M12 3.2 3 10.4V19c0 1.1.9 2 2 2h4.6v-6.3h4.8V21H19c1.1 0 2-.9 2-2v-8.6z"/>',
   compass: '<circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>',

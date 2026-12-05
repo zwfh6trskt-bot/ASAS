@@ -1,0 +1,122 @@
+/* Accueil — ordinateur : architecture éditoriale · mobile : minimal, verre réservé aux commandes. */
+body[data-page=home]{background:var(--bg)}
+body[data-page=home] .view{padding-top:calc(var(--top-h) + env(safe-area-inset-top,0px));padding-bottom:0}
+body[data-page=home] .topbar{background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.h-wrap{width:100%;max-width:calc(var(--max) + var(--gut) + var(--gut-r));margin-inline:auto;padding-inline:var(--gut) var(--gut-r)}
+.home{animation:pageIn .45s var(--ease) both}
+.home h1,.home h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em}
+html[lang=ar] .home h1,html[lang=ar] .home h2{font-family:var(--font-ar);letter-spacing:0}
+
+/* Header */
+.h-top{justify-content:space-between}
+.h-nav,.h-tools{display:none}
+.h-tool{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.h-tool svg{width:23px;height:23px}
+.h-tool .dot{top:8px;inset-inline-end:8px}
+.h-menu-nav{margin-bottom:20px}
+
+/* Hero */
+.h-hero{position:relative;display:flex;align-items:flex-end;min-height:min(600px,calc(100svh - var(--top-h) - 70px));background:var(--forest);color:#F5F5F0;overflow:hidden;isolation:isolate}
+.h-hero>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.h-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(16,22,19,.88),rgba(16,22,19,.55) 42%,rgba(16,22,19,0) 72%)}
+.h-hero-tx{padding-bottom:36px;padding-top:120px}
+.h-slogan{font-size:clamp(34px,10vw,48px);line-height:1.06}
+.h-slogan span{display:block}
+.h-slogan span+span{color:#C4AB8C}
+html[lang=ar] .home .h-slogan{line-height:1.4}
+.h-hero p{margin-top:14px;max-width:38ch;font-size:15.5px;line-height:1.55}
+.h-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:22px}
+.h-btn{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 26px;border-radius:999px;background:var(--gold);color:#17201B;font-weight:600;font-size:15px;transition:background .2s}
+.h-btn:hover{background:#B7A084}
+.h-btn svg,.h-all svg{width:18px;height:18px}
+.h-more{display:none;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:6px}
+.h-hero :focus-visible,.h-why :focus-visible{outline-color:#F5F5F0}
+
+/* Sections */
+.h-sec{padding-top:40px;padding-bottom:44px}
+.h-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 16px;margin-bottom:22px}
+.h-eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.14em;color:#7C654B;margin-bottom:8px}
+html[lang=ar] .h-eyebrow{letter-spacing:0}
+.home .h-head h2{font-size:clamp(28px,7.4vw,40px);line-height:1.15}
+.h-head p{margin-top:6px;color:var(--ink-2)}
+.h-all{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600;margin-inline-start:auto}
+.h-lg{display:none}
+
+/* Services : carrousel mobile */
+.h-cards{display:grid;grid-auto-flow:column;grid-auto-columns:84%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(var(--gut) * -1) calc(var(--gut-r) * -1);padding:4px var(--gut-r) 10px var(--gut);scroll-padding-inline:var(--gut)}
+.h-cards::-webkit-scrollbar{display:none}
+.h-card{display:flex;flex-direction:column;scroll-snap-align:start;background:var(--surface);border-radius:var(--r-xs);overflow:hidden;box-shadow:var(--sh-1);transition:transform .3s var(--ease),box-shadow .3s}
+.h-card:hover{transform:translateY(-3px);box-shadow:var(--sh-2)}
+.h-card:focus-visible{outline-offset:-3px}
+.h-card-img{position:relative;display:block;aspect-ratio:3/2;background:var(--sand)}
+.h-card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.h-card-info{display:flex;align-items:center;gap:12px;padding:14px;flex:1}
+.h-card-ic{width:28px;height:28px;flex:none;stroke-width:1.4}
+.h-card-tx{flex:1;display:grid;gap:2px}
+.h-card-tx b{font-size:15px;font-weight:600;line-height:1.3}
+.h-card-tx span{font-size:13px;color:var(--ink-2);line-height:1.35}
+.h-card-go{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:var(--sh-1)}
+.h-card-go svg{width:17px;height:17px}
+
+/* Pourquoi ASAS */
+.h-why{position:relative;overflow:hidden;background:var(--forest);color:#F5F5F0;padding:40px 0}
+.h-motif{position:absolute;left:-10px;bottom:0;height:100%;max-height:230px;color:var(--gold);opacity:.18;pointer-events:none}
+.h-why-in{position:relative;display:grid;gap:30px}
+.home .h-why h2{font-size:30px}
+.h-why p{margin-top:8px;max-width:44ch;color:#E4E4DC}
+.h-benefits{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+.h-benefits li{display:grid;justify-items:center;align-content:start;gap:10px;text-align:center;font-size:14px;line-height:1.4}
+.h-benefits svg{width:34px;height:34px;color:var(--gold);stroke-width:1.3}
+
+/* Réalisations */
+.h-projects{display:grid;gap:14px}
+.h-projects figure{position:relative;margin:0;aspect-ratio:3/2;border-radius:var(--r-xs);overflow:hidden;background:var(--sand)}
+.h-projects img{width:100%;height:100%;object-fit:cover}
+.h-projects figcaption{position:absolute;bottom:10px;inset-inline-start:10px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(245,245,240,.9)}
+
+/* Pied de page (toutes tailles sur l'accueil) */
+body[data-page=home] .foot{display:block;margin:0;border-top:1px solid var(--line);padding:40px var(--gut-r) calc(var(--tab-h) + 40px + env(safe-area-inset-bottom,0px)) var(--gut)}
+body[data-page=home] .foot-in{max-width:var(--max);margin:0 auto;display:grid;gap:28px;font-size:14.5px}
+body[data-page=home] .foot-in>div{display:grid;gap:10px;align-content:start}
+body[data-page=home] .foot-brand img{height:56px;width:auto;justify-self:start}
+body[data-page=home] .foot-in span{color:var(--ink-2)}
+body[data-page=home] .foot-legal{grid-column:1/-1;font-size:12.5px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:20px}
+
+@media (min-width:760px){
+  .h-cards{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;overflow:visible;margin:0;padding:0}
+  .h-more{display:inline-block}
+  .h-lg{display:inline}.h-sm{display:none}
+  .h-hero{align-items:center;min-height:540px}
+  .h-hero::after{background:linear-gradient(90deg,rgba(16,22,19,.86),rgba(16,22,19,.6) 38%,rgba(16,22,19,0) 68%)}
+  html[dir=rtl] .h-hero::after{transform:scaleX(-1)}
+  .h-hero-tx{padding-block:64px}
+  .h-slogan{font-size:clamp(44px,5.4vw,72px)}
+  .h-hero p{font-size:17px;max-width:34ch}
+  .h-projects{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .h-benefits{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body[data-page=home] .foot-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+}
+@media (min-width:1024px){
+  body[data-page=home]{--top-h:84px}
+  body[data-page=home] .h-burger{display:none}
+  .h-nav{display:flex;align-items:center;gap:clamp(14px,2.6vw,36px);margin-inline:auto}
+  .h-tools{display:flex;align-items:center;gap:8px}
+  .h-tools i{width:1px;height:24px;background:var(--line-2)}
+  .h-nav>a,.h-nav>button,.h-drop summary{display:flex;align-items:center;gap:5px;min-height:44px;font-size:14.5px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent}
+  .h-nav>a:hover,.h-nav>button:hover,.h-drop summary:hover,.h-nav [aria-current=page]{border-bottom-color:var(--gold)}
+  .h-drop{position:relative}
+  .h-drop summary{list-style:none}
+  .h-drop summary::-webkit-details-marker{display:none}
+  .h-drop summary svg{width:15px;height:15px}
+  .h-drop>div{position:absolute;top:calc(100% + 8px);inset-inline-start:-14px;min-width:240px;display:grid;padding:8px;background:var(--surface);border-radius:var(--r-sm);box-shadow:var(--sh-2)}
+  .h-drop>div a{padding:11px 12px;border-radius:8px;font-size:14.5px}
+  .h-drop>div a:hover{background:var(--surface-2)}
+  .h-hero{min-height:clamp(520px,calc(100vh - 260px),680px)}
+  .h-sec{padding-top:56px;padding-bottom:60px}
+  .h-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .h-card-info{gap:10px;padding:14px 12px}
+  .h-why{padding:48px 0}
+  .h-why-in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:40px;padding-inline-start:max(110px,var(--gut))}
+  .h-benefits{border-inline-start:1px solid rgba(245,245,240,.16);padding-inline-start:24px}
+  body[data-page=home] .foot-in{grid-template-columns:1.2fr repeat(3,minmax(0,1fr))}
+}

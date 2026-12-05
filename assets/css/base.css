@@ -10,20 +10,22 @@
 
 :root{
   color-scheme: light;
-  --bg:#F2EBE2;
-  --bg-2:#EDE4D8;
-  --surface:#FBF8F3;
-  --surface-2:#F6F0E8;
-  --sand:#E6DACB;
+  --bg:#F5F5F0;
+  --bg-2:#EEEDE6;
+  --surface:#FCFCF9;
+  --surface-2:#F1F0EA;
+  --sand:#E4E1D8;
   --stone:#CFC2B2;
   --taupe:#9A8C7C;
-  --ink:#232A25;
+  --ink:#303332;
   --ink-2:#575049;
   --ink-3:#8A8178;
+  --forest:#25352E;
+  --serif:"Newsreader","IBM Plex Sans Arabic",Georgia,serif;
   --line:rgba(35,42,37,.09);
   --line-2:rgba(35,42,37,.16);
-  --gold:#B08A57;
-  --gold-soft:#D9C3A1;
+  --gold:#A58D70;
+  --gold-soft:#D2C6B8;
   --red:#D6453D;
   --ok:#4C7558;
   --warn:#B07A2C;
@@ -100,7 +102,7 @@ html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{letter-spacing:0;line-height:
 .topbar{position:fixed;inset:0 0 auto 0;z-index:40;height:calc(var(--top-h) + env(safe-area-inset-top,0px));
   padding:env(safe-area-inset-top,0px) var(--gut-r) 0 var(--gut);display:flex;align-items:center;justify-content:center;
   transition:background .35s var(--ease), box-shadow .35s var(--ease)}
-.topbar.scrolled{background:linear-gradient(180deg,rgba(242,235,226,.92),rgba(242,235,226,.72));
+.topbar.scrolled{background:linear-gradient(180deg,rgba(245,245,240,.94),rgba(245,245,240,.8));
   -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 var(--line)}
 .topbar-in{width:100%;max-width:var(--max);display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;height:52px;margin-inline-end:auto}

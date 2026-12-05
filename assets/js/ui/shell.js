@@ -3,12 +3,15 @@ import { $, esc, on, bus } from '../core/dom.js';
 import { L, tx, LANGS, getLang } from '../core/i18n.js';
 import { ago } from '../core/format.js';
 import { go } from '../core/router.js';
+import { state } from '../core/state.js';
 import { icon } from './icons.js';
 import { avatar } from './components.js';
 import * as api from '../data/api.js';
 
 /* ---------------- Header ---------------- */
 export function renderTopbar(variant = 'default', active = null) {
+  document.body.dataset.page = variant;
+  if (variant === 'home') return homeTopbar();
   const me = api.currentUser();
   const unread = me ? api.unreadConvs() : 0;
   const nav = `<nav class="topnav glass" aria-label="${L('Navigation principale', 'Main navigation', 'التنقل الرئيسي')}">${TABS.map((t) => `<a href="#${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${t.t()}${t.id === 'messages' && unread ? `<b class="badge">${unread}</b>` : ''}</a>`).join('')}</nav>`;
@@ -25,9 +28,63 @@ export function renderTopbar(variant = 'default', active = null) {
   </div>`;
 }
 
+/* ---------------- Header de l'accueil ---------------- */
+const SVC_LINKS = () => [['construction', L('Construction', 'Construction', 'البناء')], ['renovation', L('Rénovation', 'Renovation', 'الترميم')], ['decoration', L('Décoration', 'Decoration', 'الديكور')], ['promotion', L('Promotion immobilière', 'Property developments', 'الترقية العقارية')]];
+const brandLink = () => `<a class="brand" href="#accueil" aria-label="ASAS — ${L('Accueil', 'Home', 'الرئيسية')}"><img src="assets/img/logo.webp" alt="ASAS أساس" width="597" height="363"></a>`;
+const navText = () => ({ home: L('Accueil', 'Home', 'الرئيسية'), svc: L('Services', 'Services', 'الخدمات'), pro: L('Projets', 'Projects', 'المشاريع'), about: L('À propos', 'About', 'من نحن'), contact: L('Contact', 'Contact', 'اتصل بنا') });
+const toId = (id) => document.getElementById('h-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+export function openProjects() { state.explore.q = ''; state.explore.tab = 'posts'; go('explorer'); }
+
+function homeTopbar() {
+  const t = navText();
+  const alerts = api.unreadCount() + (api.currentUser() ? api.unreadConvs() : 0);
+  const dot = alerts ? '<span class="dot"></span>' : '';
+  $('#topbar').innerHTML = `<div class="topbar-in h-top">${brandLink()}
+    <nav class="h-nav" aria-label="${L('Navigation principale', 'Main navigation', 'التنقل الرئيسي')}">
+      <a href="#accueil" aria-current="page" data-top>${t.home}</a>
+      <details class="h-drop"><summary>${t.svc} ${icon('chevD')}</summary><div>${SVC_LINKS().map(([id, n]) => `<a href="#${id}">${n}</a>`).join('')}<a href="#services">${L('Tous les services', 'All services', 'كل الخدمات')}</a></div></details>
+      <button type="button" data-to="projets">${t.pro}</button><button type="button" data-to="pourquoi">${t.about}</button><button type="button" data-to="contact">${t.contact}</button></nav>
+    <div class="h-tools"><a class="h-tool" href="#explorer" aria-label="${L('Rechercher', 'Search', 'بحث')}">${icon('search')}</a><i aria-hidden="true"></i>
+      <button type="button" class="h-tool" data-menu aria-haspopup="dialog" aria-label="${L('Compte et préférences', 'Account and preferences', 'الحساب والتفضيلات')}">${icon('user')}${dot}</button></div>
+    <button type="button" class="h-tool h-burger" data-menu aria-haspopup="dialog" aria-label="${L('Menu', 'Menu', 'القائمة')}">${icon('menu')}${dot}</button>
+  </div>`;
+  const bar = $('#topbar .h-top');
+  bar.querySelectorAll('[data-to]').forEach((b) => (b.onclick = () => toId(b.dataset.to)));
+  $('[data-top]', bar).onclick = (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  bar.querySelectorAll('[data-menu]').forEach((b) => (b.onclick = openMenu));
+  const drop = $('.h-drop', bar);
+  drop.addEventListener('focusout', (e) => { if (!drop.contains(e.relatedTarget)) setTimeout(() => { if (!drop.contains(document.activeElement)) drop.open = false; }, 150); });
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { drop.open = false; $('summary', drop).focus(); } });
+}
+
+function openMenu() {
+  const t = navText();
+  const row = (attr, ic, name, n = 0) => `<${attr.startsWith('href') ? 'a' : 'button'} class="li" ${attr}><span class="ic">${icon(ic)}</span><span class="tx"><b>${name}${n ? ` (${n})` : ''}</b></span>${icon('chevR', 'chev flip')}</${attr.startsWith('href') ? 'a' : 'button'}>`;
+  const me = api.currentUser();
+  sheet({ title: L('Menu', 'Menu', 'القائمة'), body: `<div class="list h-menu-nav">${SVC_LINKS().map(([id, n]) => row(`href="#${id}"`, { construction: 'helmet', renovation: 'roller', decoration: 'sofa', promotion: 'building' }[id], n)).join('')}
+      ${row('data-to="projets"', 'image', t.pro)}${row('data-to="pourquoi"', 'shield', t.about)}${row('data-to="contact"', 'mail', t.contact)}</div>
+    <div class="list">${row('href="#profil"', 'user', me ? esc(me.name) : L('Compte', 'Account', 'الحساب'))}${row('href="#favoris"', 'heart', L('Favoris', 'Saved', 'المفضلة'))}${row('href="#messages"', 'chat', L('Messages', 'Messages', 'الرسائل'), me ? api.unreadConvs() : 0)}${row('data-notifs', 'bell', L('Notifications', 'Notifications', 'الإشعارات'), api.unreadCount())}${row('href="#parametres"', 'globe', `${L('Langue', 'Language', 'اللغة')} · ${LANGS.find((l) => l.code === getLang()).label}`)}</div>`,
+    onMount: (el, close) => {
+      el.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+      el.querySelectorAll('[data-to]').forEach((b) => (b.onclick = () => { close(); toId(b.dataset.to); }));
+      $('[data-notifs]', el).onclick = (e) => { e.stopPropagation(); close(); openNotifications(); };
+    } });
+}
+
+function homeFooter(el) {
+  const todo = L('à compléter', 'to be added', 'تُستكمل لاحقًا');
+  el.innerHTML = `<div class="foot-in" id="h-contact"><div class="foot-brand"><img src="assets/img/logo.webp" alt="ASAS أساس" width="597" height="363"><p>Build Smart. Build with ASAS.</p></div>
+    <div><b>${L('Liens utiles', 'Useful links', 'روابط مفيدة')}</b>${SVC_LINKS().map(([id, n]) => `<a href="#${id}">${n}</a>`).join('')}<a href="#inscription">${L('Devenir partenaire Business', 'Become a Business partner', 'كن شريك أعمال')}</a></div>
+    <div><b>${L('Contact', 'Contact', 'اتصل بنا')}</b><a href="#aide">${L('Aide & assistance', 'Help & support', 'المساعدة والدعم')}</a><span>${L('Téléphone', 'Phone', 'الهاتف')} : ${todo}</span><span>${L('Adresse', 'Address', 'العنوان')} : ${todo}</span><span>${L('Réseaux sociaux', 'Social media', 'شبكات التواصل')} : ${todo}</span></div>
+    <div><b>${L('Informations légales', 'Legal', 'معلومات قانونية')}</b><span>${L('Mentions légales', 'Legal notice', 'الإشعارات القانونية')} : ${todo}</span><span>${L("Conditions d'utilisation", 'Terms of use', 'شروط الاستخدام')} : ${todo}</span></div>
+    <p class="foot-legal">© ${new Date().getFullYear()} ASAS</p></div>`;
+}
+
 /* ---------------- Pied de page (ordinateur) ---------------- */
-export function renderFooter() {
+export function renderFooter(variant) {
   const el = $('#foot'); if (!el) return;
+  if (variant === 'home') return homeFooter(el);
   el.innerHTML = `<div class="foot-in"><div class="foot-brand"><img src="assets/img/logo.webp" alt="ASAS أساس" width="597" height="363"><p>${L('La plateforme algérienne pour construire, rénover, décorer et trouver son logement.', 'The Algerian platform to build, renovate, decorate and find a home.', 'المنصة الجزائرية للبناء والترميم والديكور وإيجاد السكن.')}</p></div>
     <div><b>${L('Services', 'Services', 'الخدمات')}</b><a href="#construction">${L('Construction de A à Z', 'Construction from A to Z', 'البناء من الألف إلى الياء')}</a><a href="#renovation">${L('Rénovation', 'Renovation', 'الترميم')}</a><a href="#decoration">${L('Décoration', 'Decoration', 'الديكور')}</a><a href="#promotion">${L('Promotion immobilière', 'Property developments', 'الترقية العقارية')}</a></div>
     <div><b>ASAS</b><a href="#explorer">${L('Explorer', 'Explore', 'استكشف')}</a><a href="#inscription">${L('Devenir partenaire Business', 'Become a Business partner', 'كن شريك أعمال')}</a><a href="#aide">${L('Aide & assistance', 'Help & support', 'المساعدة والدعم')}</a><a href="#parametres">${L('Langue', 'Language', 'اللغة')} · ${LANGS.find((l) => l.code === getLang()).label}</a></div>

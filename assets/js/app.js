@@ -53,7 +53,7 @@ async function render() {
     // Nouvelle vue à chaque route : aucun gestionnaire d'une page ne survit sur la suivante.
     const fresh = view.cloneNode(false); view.replaceWith(fresh); view = fresh;
     const meta = (typeof mod.meta === 'function' ? mod.meta(r) : mod.meta) || {}; lastMeta = { ...meta, tab: meta.tab || r.tab };
-    renderTopbar(meta.topbar, meta.tab || r.tab); renderTabbar(meta.tab || r.tab); renderFooter();
+    renderTopbar(meta.topbar, meta.tab || r.tab); renderTabbar(meta.tab || r.tab); renderFooter(meta.topbar);
     view.innerHTML = '';
     cleanup = (await mod.render(view, r)) || null;
     document.title = meta.title ? `${meta.title} · ASAS` : 'ASAS';
